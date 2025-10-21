@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>GameCom CTF — Challenge 1</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.55; padding: 30px; background:#0f1724; color:#e6eef8; }
+    .container { max-width:900px; margin:0 auto; background:#071028; padding:22px; border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,0.6); }
+    h1 { margin-top:0; color:#ffd166; }
+    .gallery { display:flex; gap:18px; flex-wrap:wrap; margin:18px 0; }
+    .gallery img { width:300px; height:250px; object-fit:cover; border-radius:8px; border:3px solid rgba(255,255,255,0.04); }
+    .text-block p { margin:10px 0; color:#cbd5e1; }
+    .hint { color:#9be7ff; font-style:italic; margin-top:8px; }
+    .input-row { margin-top:18px; display:flex; gap:10px; align-items:center; }
+    input[type="text"] { padding:10px 12px; border-radius:8px; border:1px solid #334155; background:#072033; color:#eef7ff; min-width:320px; }
+    button { padding:10px 14px; border-radius:8px; border:none; background:#22c55e; color:#012018; font-weight:700; cursor:pointer; }
+    .msg { margin-top:12px; padding:10px; border-radius:8px; display:inline-block; }
+    .success { background:#052e13; color:#bbf7d0; border:1px solid #064e27; }
+    .fail { background:#2b0f0f; color:#ffc9c9; border:1px solid #5d1111; }
+    .small { font-size:0.9rem; color:#94a3b8; margin-top:10px; }
+    footer { margin-top:22px; color:#7e8aa1; font-size:0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Challenge 1 — The Gallery</h1>
+    <p class="hint">Utilize the images and the text on this page to find hidden data. Collect all three pieces, join them in order, and use a Base64 decoder to get the final message. Enter it below to validate.</p>
+
+    <div class="gallery">
+      <img src="ctfimg1.jpeg" alt="Abstract art" data-part="SW50ZXJlc3" />
+      <img src="ctfimg2.jpeg" alt="Landscape" data-part="RpbmdTdH" />
+      <img src="ctfimg3.jpg" alt="Retro design" data-part="VmZkVo" />
+    </div>
+
+    <div class="text-block">
+      <p>Welcome to the little gallery of curiosities. The curator says: "We collect memories, pixels, and sometimes, hidden notes".</p>
+
+      <p>Her eyebrows were a shade darker than her hair. They were thick and almost horizontal, emphasizing the depth of her eyes. She was rather handsome than beautiful. Her face was captivating by WW91 reason of a certain frankness of expression and a contradictory subtle play of features. Her manner was engaging.</p> 
+
+      <p>She looked at her student wondering if she could ever get through. "You need to learn to think for yourself," she wanted to tell him. "Your friends are holding you back and bringing you down." But she didn't because IGhh she knew his friends were all that he had and even if that meant a life of misery, he would never give them up.</p> 
+
+      <p>What were they eating? It didn't taste like anything she had ever eaten before and although she was famished, she didn't dare ask. She knew the answer would be dmUg one she didn't want to hear.</p>
+
+      <p>He heard the loud impact before he ever saw the result. It had been so loud that it had actually made him jump back in his seat. As soon as he recovered from the surprise, he saw the YmVl crack in the windshield. It seemed to be an analogy of the current condition of his life.</p>
+
+      <p>It was that terrifying feeling you have as you tightly hold the covers over you with the knowledge that there is something hiding under your bed. You want to look, but you biBmbw== don't at the same time. You're frozen with fear and unable to act. That's where she found herself and she didn't know what to do next</p>
+
+      <p>Dave found joy in the daily routine of life. He awoke at the same time, ate the same breakfast and drove the same commute. He worked at a job that never seemed to change b29s and he got home at 6 pm sharp every night. It was who he had been for the last ten years and he had no idea that was all about to change.</p> 
+
+      <p>Was it enough? That was the question he kept asking himself. Was being satisfied enough? He looked around him at everyone yearning to just be satisfied in their ZWQ= daily life and he had reached that goal. He knew that he was satisfied and he also knew it wasn't going to be enough.</p>
+    </div>
+
+    <div class="input-row">
+      <input id="answerInput" type="text" placeholder="Enter decoded message..." />
+      <button id="submitBtn">Submit</button>
+    </div>
+
+    <div id="result" class="msg" style="display:none;"></div>
+
+    <div class="small">Tip: Use your browser's DevTools → Inspect Element to view image attributes. For Base64 decoding, try <a href="https://www.base64decode.org" target="_blank">base64decode.org</a> or open the console and use <code>atob()</code>.</div>
+
+    <footer>GameCom CTF • Be ethical — this is a learning environment.</footer>
+  </div>
+
+  <script>
+    (function() {
+      function getFlagFromParts() {
+        const imgs = Array.from(document.querySelectorAll('.gallery img'));
+        const parts = imgs.map(i => i.getAttribute('data-part') || '');
+        const joined = parts.join('');
+        let decoded = '';
+        try {
+          decoded = atob(joined);
+        } catch(e) {
+          decoded = '';
+        }
+        return decoded;
+      }
+
+      const expectedFlag = getFlagFromParts();
+      const submitBtn = document.getElementById('submitBtn');
+      const answerInput = document.getElementById('answerInput');
+      const resultDiv = document.getElementById('result');
+
+      submitBtn.addEventListener('click', function() {
+        const user = (answerInput.value || '').trim();
+        resultDiv.style.display = 'inline-block';
+        if (!user) {
+          resultDiv.textContent = 'Please enter something!';
+          resultDiv.className = 'msg fail';
+          return;
+        }
+        if (user === expectedFlag) {
+          resultDiv.textContent = '✅ Correct! Well done — you found the flag.';
+          resultDiv.className = 'msg success';
+        } else {
+          resultDiv.textContent = '❌ Not quite. Try again — maybe you decoded the wrong string?';
+          resultDiv.className = 'msg fail';
+        }
+      });
+
+      answerInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          submitBtn.click();
+        }
+      });
+
+      console.log('DEBUG expected flag (for instructor):', expectedFlag);
+    })();
+  </script>
+</body>
+</html>
